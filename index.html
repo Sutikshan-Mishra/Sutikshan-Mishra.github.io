@@ -435,6 +435,27 @@
     /* Landscape screenshots: show the whole image instead of cropping the sides. */
     .shot--wide { height: auto; aspect-ratio: 20 / 9; }
 
+    .blog-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      margin-top: 22px;
+      padding: 9px 16px 9px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--text);
+      font-size: .88rem;
+      font-weight: 500;
+      text-decoration: none;
+      transition: background .25s ease, border-color .25s ease, box-shadow .3s ease, transform .35s var(--ease);
+    }
+    .blog-pill .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px rgba(10,132,255,.8); }
+    .blog-pill svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; color: var(--muted); transition: transform .3s var(--ease), color .3s ease; }
+    .blog-pill:hover, .blog-pill:focus-visible { background: var(--card-hover); border-color: var(--line-strong); box-shadow: 0 0 24px -6px rgba(10,132,255,.4); }
+    .blog-pill:hover svg { transform: translateX(2px); color: var(--text); }
+    .blog-pill:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
     .project-body { padding: 4px 18px 18px; }
 
     .project h2 {
@@ -573,6 +594,11 @@
       prototyping with AI and LLMs. B.Tech ECE student at BBDITM Lucknow (2028),
       open to software development internships.
     </p>
+
+    <a class="blog-pill reveal" style="--i:4" href="blog/">
+      <span class="dot" aria-hidden="true"></span>Read the blog
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+    </a>
 
     <p class="section-label reveal" style="--i:5" aria-hidden="true">Apps</p>
 
