@@ -150,3 +150,7 @@ footer { margin-top: 56px; color: var(--faint); font-size: .85rem; text-align: c
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
 }
+
+/* Keep wide content (code, diagrams) from stretching the page on phones */
+html, body { max-width: 100%; overflow-x: hidden; }
+article, .code-wrap, .diagram { min-width: 0; max-width: 100%; }
