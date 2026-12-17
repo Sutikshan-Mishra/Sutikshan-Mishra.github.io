@@ -30,6 +30,32 @@
       <p>An EQ on its own has a problem: it needs audio to work on. Android doesn't let a normal app process other apps' sound, so the cleanest way to guarantee the EQ always applies was to make the app play the music itself. That's how the companion turned into a player, with a queue, search, shuffle and repeat, a like button, and cover art with a slowly moving blurred copy behind it.</p>
       <p>The EQ is a chain of biquad filters (the RBJ cookbook formulas) running inside the Media3 audio pipeline, with presets, saved profiles, a preamp and optional auto headroom so boosts don't clip.</p>
 
+      <figure class="diagram">
+        <svg viewBox="0 0 360 342" role="img" aria-label="Audio path in AfterTune: file, Media3 player, ten EQ filters, preamp, output"><rect class="d-box" x="65.0" y="6" width="230" height="46" rx="10"/><text class="d-title" x="180.0" y="33.5" text-anchor="middle">Your music file</text><line class="d-line" x1="180" y1="52" x2="180" y2="70"/><path class="d-arrow" d="M175.5,69 L184.5,69 L180,76 Z"/><rect class="d-box" x="65.0" y="76" width="230" height="46" rx="10"/><text class="d-title" x="180.0" y="96.0" text-anchor="middle">Media3 player</text><text class="d-sub" x="180.0" y="112.0" text-anchor="middle">decodes the audio</text><line class="d-line" x1="180" y1="122" x2="180" y2="140"/><path class="d-arrow" d="M175.5,139 L184.5,139 L180,146 Z"/><rect class="d-hl" x="65.0" y="146" width="230" height="46" rx="10"/><text class="d-title" x="180.0" y="166.0" text-anchor="middle">10 peaking filters in a row</text><text class="d-sub" x="180.0" y="182.0" text-anchor="middle">one biquad per band</text><line class="d-line" x1="180" y1="192" x2="180" y2="210"/><path class="d-arrow" d="M175.5,209 L184.5,209 L180,216 Z"/><rect class="d-box" x="65.0" y="216" width="230" height="46" rx="10"/><text class="d-title" x="180.0" y="236.0" text-anchor="middle">Preamp gain</text><text class="d-sub" x="180.0" y="252.0" text-anchor="middle">auto headroom stops boosts clipping</text><line class="d-line" x1="180" y1="262" x2="180" y2="280"/><path class="d-arrow" d="M175.5,279 L184.5,279 L180,286 Z"/><rect class="d-box" x="65.0" y="286" width="230" height="46" rx="10"/><text class="d-title" x="180.0" y="313.5" text-anchor="middle">Your headphones</text></svg>
+        <figcaption>The audio path inside AfterTune.</figcaption>
+      </figure>
+
+      <p>Each band is a peaking filter. This function turns a centre frequency, a Q and a gain in decibels into the filter's coefficients, using the formulas from the RBJ Audio EQ Cookbook:</p>
+      <div class="code-wrap">
+        <div class="code-file">dsp/Biquad.kt</div>
+        <pre><code><span class="k">fun</span> peaking(sampleRate: Double, f0: Double, q: Double, gainDb: Double): BiquadCoefficients {
+    <span class="k">if</span> (gainDb == <span class="n">0.0</span> || f0 &lt;= <span class="n">0.0</span> || f0 &gt;= sampleRate * MAX_RELATIVE_FREQ) <span class="k">return</span> IDENTITY
+    <span class="k">val</span> a = <span class="n">10.0</span>.pow(gainDb / <span class="n">40.0</span>)
+    <span class="k">val</span> w0 = <span class="n">2.0</span> * PI * f0 / sampleRate
+    <span class="k">val</span> cosW = cos(w0)
+    <span class="k">val</span> alpha = sin(w0) / (<span class="n">2.0</span> * q)
+    <span class="k">val</span> a0 = <span class="n">1.0</span> + alpha / a
+    <span class="k">return</span> BiquadCoefficients(
+        b0 = (<span class="n">1.0</span> + alpha * a) / a0,
+        b1 = (-<span class="n">2.0</span> * cosW) / a0,
+        b2 = (<span class="n">1.0</span> - alpha * a) / a0,
+        a1 = (-<span class="n">2.0</span> * cosW) / a0,
+        a2 = (<span class="n">1.0</span> - alpha / a) / a0,
+    )
+}</code></pre>
+      </div>
+      <p class="code-note">From AfterTune. A band set to 0 dB returns the identity filter, so a flat EQ does nothing to the sound.</p>
+
       <figure>
         <img src="../assets/aftertune.jpg" alt="AfterTune equalizer screen showing a 10-band response curve" loading="lazy">
         <figcaption>The Sound page, with the draggable EQ curve.</figcaption>

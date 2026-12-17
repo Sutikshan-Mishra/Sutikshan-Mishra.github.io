@@ -34,6 +34,46 @@
       <p>The hardest part wasn't the buttons. It was finding a way to do this without installing anything on the TV. Installing a companion app on a 1.5 GB TV is slow, fiddly, and sometimes not even possible.</p>
       <p>The answer was Bluetooth HID. Instead of sending my own custom data to a receiver app, the phone pretends to be a normal Bluetooth gamepad. The TV doesn't know it's a phone. It just sees a controller, the same way it would see one you bought from a shop.</p>
 
+      <figure class="diagram">
+        <svg viewBox="0 0 360 272" role="img" aria-label="Flow from the PhonePad app through the Bluetooth HID profile to the other device and the game"><rect class="d-box" x="20.0" y="6" width="200" height="46" rx="10"/><text class="d-title" x="120.0" y="26.0" text-anchor="middle">PhonePad on your phone</text><text class="d-sub" x="120.0" y="42.0" text-anchor="middle">Android app, Kotlin</text><line class="d-line" x1="120" y1="52" x2="120" y2="70"/><path class="d-arrow" d="M115.5,69 L124.5,69 L120,76 Z"/><rect class="d-hl" x="20.0" y="76" width="200" height="46" rx="10"/><text class="d-title" x="120.0" y="96.0" text-anchor="middle">Bluetooth HID profile</text><text class="d-sub" x="120.0" y="112.0" text-anchor="middle">"I am a gamepad"</text><line class="d-line" x1="120" y1="122" x2="120" y2="140"/><path class="d-arrow" d="M115.5,139 L124.5,139 L120,146 Z"/><rect class="d-box" x="20.0" y="146" width="200" height="46" rx="10"/><text class="d-title" x="120.0" y="166.0" text-anchor="middle">The other device</text><text class="d-sub" x="120.0" y="182.0" text-anchor="middle">sees a normal gamepad</text><line class="d-line" x1="120" y1="192" x2="120" y2="210"/><path class="d-arrow" d="M115.5,209 L124.5,209 L120,216 Z"/><rect class="d-box" x="20.0" y="216" width="200" height="46" rx="10"/><text class="d-title" x="120.0" y="236.0" text-anchor="middle">Game or emulator</text><text class="d-sub" x="120.0" y="252.0" text-anchor="middle">tested: PPSSPP, SNES</text><rect class="d-ghost" x="238" y="88" width="114" height="40" rx="8"/><text class="d-note" x="295" y="105" text-anchor="middle">no receiver app</text><text class="d-note" x="295" y="118" text-anchor="middle">needed</text></svg>
+        <figcaption>What the TV sees: not a phone app, just a controller.</figcaption>
+      </figure>
+
+      <p>Under the hood it comes down to two things. First, telling Android's Bluetooth stack that this phone is a gamepad:</p>
+      <div class="code-wrap">
+        <div class="code-file">HidGamepad.kt</div>
+        <pre><code><span class="k">val</span> sdp = BluetoothHidDeviceAppSdpSettings(
+    <span class="s">&quot;PhonePad&quot;</span>,
+    <span class="s">&quot;Phone as a gamepad&quot;</span>,
+    <span class="s">&quot;PhonePad&quot;</span>,
+    BluetoothHidDevice.SUBCLASS2_GAMEPAD,
+    DESCRIPTOR
+)
+h.registerApp(sdp, <span class="k">null</span>, <span class="k">null</span>, executor, callback)</code></pre>
+      </div>
+      <p class="code-note">Trimmed from the real file. Android exposes this through BluetoothHidDevice, available from Android 9.</p>
+
+      <p>Second, describing the controller. The <strong>HID report descriptor</strong> is a small table of bytes that tells the other device what this gamepad has: 16 buttons, a D-pad (as a hat switch), two analog sticks and two triggers.</p>
+      <div class="code-wrap">
+        <div class="code-file">HidGamepad.kt</div>
+        <pre><code><span class="k">private</span> <span class="k">val</span> DESCRIPTOR = bytes(
+    <span class="n">0x05</span>, <span class="n">0x01</span>,       <span class="c">// Usage Page (Generic Desktop)</span>
+    <span class="n">0x09</span>, <span class="n">0x05</span>,       <span class="c">// Usage (Game Pad)</span>
+    <span class="n">0xA1</span>, <span class="n">0x01</span>,       <span class="c">// Collection (Application)</span>
+    <span class="n">0x85</span>, REPORT_ID,  <span class="c">//   Report ID</span>
+    <span class="c">// 16 buttons</span>
+    <span class="n">0x05</span>, <span class="n">0x09</span>,       <span class="c">//   Usage Page (Button)</span>
+    <span class="n">0x19</span>, <span class="n">0x01</span>,       <span class="c">//   Usage Min (1)</span>
+    <span class="n">0x29</span>, <span class="n">0x10</span>,       <span class="c">//   Usage Max (16)</span>
+    <span class="n">0x15</span>, <span class="n">0x00</span>,       <span class="c">//   Logical Min (0)</span>
+    <span class="n">0x25</span>, <span class="n">0x01</span>,       <span class="c">//   Logical Max (1)</span>
+    <span class="n">0x75</span>, <span class="n">0x01</span>,       <span class="c">//   Report Size (1)</span>
+    <span class="n">0x95</span>, <span class="n">0x10</span>,       <span class="c">//   Report Count (16)</span>
+    <span class="n">0x81</span>, <span class="n">0x02</span>,       <span class="c">//   Input (Data,Var,Abs)</span>
+    <span class="c">// ... hat switch, sticks and triggers follow</span></code></pre>
+      </div>
+      <p class="code-note">The first part of the descriptor, with the comment spacing tidied. The rest follows the same pattern.</p>
+
       <h2>Did it work?</h2>
       <p><strong>Yes, right out of the box.</strong> I tested it with Virtua Tennis on PPSSPP and Contra on SNES. No button mapping, no setup in the emulator. It just worked.</p>
 

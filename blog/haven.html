@@ -44,6 +44,44 @@
         <figcaption>The HAVEN home screen.</figcaption>
       </figure>
 
+      <h2>A small piece I like: Morse</h2>
+      <p>One of the Signal &amp; Light tools sends Morse code by flash, sound or screen. The design is a short pipeline. Text is encoded into dots and dashes, then scheduled into on and off pulses, and each output follows those pulses. Letters with no ITU Morse code are reported to the user, not silently replaced.</p>
+      <figure class="diagram">
+        <svg viewBox="0 0 360 272" role="img" aria-label="Morse pipeline in HAVEN: text is encoded, scheduled into pulses, then sent as flash, sound or screen"><rect class="d-box" x="65.0" y="6" width="230" height="46" rx="10"/><text class="d-title" x="180.0" y="26.0" text-anchor="middle">Your text</text><text class="d-sub" x="180.0" y="42.0" text-anchor="middle">for example "SOS"</text><line class="d-line" x1="180" y1="52" x2="180" y2="70"/><path class="d-arrow" d="M175.5,69 L184.5,69 L180,76 Z"/><rect class="d-hl" x="65.0" y="76" width="230" height="46" rx="10"/><text class="d-title" x="180.0" y="96.0" text-anchor="middle">MorseCode.encode</text><text class="d-sub" x="180.0" y="112.0" text-anchor="middle">words, letters, dots and dashes</text><line class="d-line" x1="180" y1="122" x2="180" y2="140"/><path class="d-arrow" d="M175.5,139 L184.5,139 L180,146 Z"/><rect class="d-hl" x="65.0" y="146" width="230" height="46" rx="10"/><text class="d-title" x="180.0" y="166.0" text-anchor="middle">MorseScheduler.pulses</text><text class="d-sub" x="180.0" y="182.0" text-anchor="middle">on and off steps, in Morse units</text><line class="d-line" x1="180" y1="192" x2="70" y2="218"/><path class="d-arrow" d="M65.5,217 L74.5,217 L70,224 Z"/><rect class="d-box" x="25" y="224" width="90" height="34" rx="10"/><text class="d-title" x="70.0" y="245.5" text-anchor="middle">Flash</text><line class="d-line" x1="180" y1="192" x2="180" y2="218"/><path class="d-arrow" d="M175.5,217 L184.5,217 L180,224 Z"/><rect class="d-box" x="135" y="224" width="90" height="34" rx="10"/><text class="d-title" x="180.0" y="245.5" text-anchor="middle">Sound</text><line class="d-line" x1="180" y1="192" x2="290" y2="218"/><path class="d-arrow" d="M285.5,217 L294.5,217 L290,224 Z"/><rect class="d-box" x="245" y="224" width="90" height="34" rx="10"/><text class="d-title" x="290.0" y="245.5" text-anchor="middle">Screen</text></svg>
+        <figcaption>The Morse pipeline. Each output just follows the same pulses.</figcaption>
+      </figure>
+
+      <p>Timing uses the PARIS standard: a word is 50 units long and is sent a set number of times a minute, so one unit lasts 1200 divided by the speed in milliseconds.</p>
+      <div class="code-wrap">
+        <div class="code-file">domain/morse/Morse.kt</div>
+        <pre><code>/** PARIS standard: a word of <span class="n">50</span> units sent [wordsPerMinute] times a minute. */
+<span class="k">val</span> unitMillis: Long <span class="k">get</span>() = <span class="n">1200L</span> / wordsPerMinute</code></pre>
+      </div>
+
+      <p>The scheduler turns each encoded word into pulses: a dot is one unit on, a dash is three, with gaps in between.</p>
+      <div class="code-wrap">
+        <div class="code-file">domain/morse/Morse.kt</div>
+        <pre><code><span class="k">fun</span> pulses(encoding: MorseEncoding, timing: MorseTiming): List&lt;MorsePulse&gt; {
+    <span class="k">val</span> out = ArrayList&lt;MorsePulse&gt;()
+    encoding.words.forEachIndexed { wordIndex, word -&gt;
+        <span class="k">if</span> (wordIndex &gt; <span class="n">0</span>) out += MorsePulse(<span class="k">false</span>, timing.wordGapUnits)
+        word.forEachIndexed { letterIndex, code -&gt;
+            <span class="k">if</span> (letterIndex &gt; <span class="n">0</span>) out += MorsePulse(<span class="k">false</span>, timing.letterGapUnits)
+            code.forEachIndexed { symbolIndex, symbol -&gt;
+                <span class="k">if</span> (symbolIndex &gt; <span class="n">0</span>) out += MorsePulse(<span class="k">false</span>, <span class="n">1</span>)
+                out += <span class="k">when</span> (symbol) {
+                    &#x27;.&#x27; -&gt; MorsePulse(<span class="k">true</span>, <span class="n">1</span>)
+                    &#x27;-&#x27; -&gt; MorsePulse(<span class="k">true</span>, <span class="n">3</span>)
+                    <span class="k">else</span> -&gt; <span class="k">throw</span> IllegalArgumentException(<span class="s">&quot;Invalid Morse symbol &#x27;$symbol&#x27;&quot;</span>)
+                }
+            }
+        }
+    }
+    <span class="k">return</span> out
+}</code></pre>
+      </div>
+      <p class="code-note">Lightly trimmed. Both snippets are from the HAVEN source, which is GPL-3.0-or-later.</p>
+
       <h2>What V1 doesn't do</h2>
       <p>Offline turn-by-turn routing, on-device AI question answering, camera-based Morse decoding and Bluetooth messaging between nearby phones aren't in V1. I want to add text chat between nearby users over Bluetooth, with no internet, as a later module. HAVEN is also an independent project. It isn't affiliated with the Government of India, and it doesn't replace emergency services or professional medical care.</p>
 
