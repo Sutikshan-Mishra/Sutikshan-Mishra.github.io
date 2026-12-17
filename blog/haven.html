@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Building HAVEN: an emergency toolkit that works offline | Sutikshan Mishra</title>
+  <meta name="description" content="Why I built Project HAVEN as an offline-first emergency toolkit, what V1 includes, and what it leaves out.">
+  <meta name="theme-color" content="#000000">
+  <meta property="og:title" content="Building HAVEN: an emergency toolkit that works offline">
+  <meta property="og:description" content="Why I built Project HAVEN as an offline-first emergency toolkit, what V1 includes, and what it leaves out.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://sutikshan-mishra.github.io/blog/haven.html">
+  <meta property="og:image" content="https://sutikshan-mishra.github.io/assets/haven.jpg">
+  <link rel="icon" href="../profile.jpg">
+  <link rel="stylesheet" href="blog.css">
+</head>
+<body>
+  <main>
+    <a class="back" href="./"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Blog</a>
+    <article>
+      <span class="kicker">Project HAVEN</span>
+      <h1>Building HAVEN: an emergency toolkit that works offline</h1>
+      <p class="meta">October 31, 2026 &middot; 4 min read</p>
+
+      <p class="lede">I wanted one app that works when there's no signal: a Swiss Army knife of offline emergency tools.</p>
+
+      <p>The idea was simple. In an emergency, the information and tools you need should be easy to find, even when mobile data isn't there. I wanted to put SOS shortcuts, first aid, survival guidance, signalling tools and a compass in one place, and I wanted all of it to work offline.</p>
+
+      <h2>Why it had to be offline</h2>
+      <p>Part of this was the point of the app. Part of it was a lesson from earlier projects. I'd found Supabase painful to work with, and I wasn't comfortable depending on a free tier that might not stay free. So HAVEN has no backend, no account and no analytics. Everything lives on the phone.</p>
+
+      <h2>What went in</h2>
+      <p>I started with a long list of modules and built toward V1, which came out on October 31, 2026. It includes:</p>
+      <ul>
+        <li><strong>SOS and safety:</strong> call 112, live coordinates, emergency contacts, an optional medical profile and a safety check-in timer that never sends messages on its own.</li>
+        <li><strong>Signalling:</strong> flashlight, Morse code by flash, sound or screen, and a siren.</li>
+        <li><strong>Guides:</strong> 27 first aid articles, 30 survival handbook articles and 17 recipes that use Indian pantry staples.</li>
+        <li><strong>Field tools:</strong> compass, GPS coordinates, distance and bearing, a ruler, a spirit level, a unit converter and a calculator.</li>
+        <li><strong>A field notebook and offline maps:</strong> maps work once you've downloaded a map pack.</li>
+      </ul>
+
+      <figure>
+        <img src="../assets/haven.jpg" alt="Project HAVEN home screen with SOS and first aid" loading="lazy">
+        <figcaption>The HAVEN home screen.</figcaption>
+      </figure>
+
+      <h2>What V1 doesn't do</h2>
+      <p>Offline turn-by-turn routing, on-device AI question answering, camera-based Morse decoding and Bluetooth messaging between nearby phones aren't in V1. I want to add text chat between nearby users over Bluetooth, with no internet, as a later module. HAVEN is also an independent project. It isn't affiliated with the Government of India, and it doesn't replace emergency services or professional medical care.</p>
+
+      <div class="links">
+        <a class="btn primary" href="https://github.com/Sutikshan-Mishra/Project-HAVEN/releases/latest" target="_blank" rel="noopener noreferrer">Download the APK</a>
+        <a class="btn" href="https://github.com/Sutikshan-Mishra/Project-HAVEN" target="_blank" rel="noopener noreferrer">View on GitHub</a>
+      </div>
+    </article>
+
+    <footer>&copy; <span id="year">2026</span> Sutikshan Mishra</footer>
+  </main>
+  <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>From an EQ app to a music player: building AfterTune | Sutikshan Mishra</title>
+  <meta name="description" content="AfterTune started as an equalizer companion for my headphones and became a full music player. What it does, and the limits I ran into.">
+  <meta name="theme-color" content="#000000">
+  <meta property="og:title" content="From an EQ app to a music player: building AfterTune">
+  <meta property="og:description" content="AfterTune started as an equalizer companion for my headphones and became a full music player. What it does, and the limits I ran into.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://sutikshan-mishra.github.io/blog/aftertune.html">
+  <meta property="og:image" content="https://sutikshan-mishra.github.io/assets/aftertune.jpg">
+  <link rel="icon" href="../profile.jpg">
+  <link rel="stylesheet" href="blog.css">
+</head>
+<body>
+  <main>
+    <a class="back" href="./"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Blog</a>
+    <article>
+      <span class="kicker">AfterTune</span>
+      <h1>From an EQ app to a music player: building AfterTune</h1>
+      <p class="meta">October 24, 2026 &middot; 4 min read</p>
+
+      <p class="lede">AfterTune began as a small companion app for my headphones' equalizer. It ended up as a full music player.</p>
+
+      <p>Most phones have no proper equalizer, and the ones that do apply it in odd places. I wanted a real 10-band EQ I could see and drag, with a live response curve, and I wanted it to be good enough to use every day. So I started there: just the EQ, for my Bluetooth ANC headphones.</p>
+
+      <h2>From EQ app to music player</h2>
+      <p>An EQ on its own has a problem: it needs audio to work on. Android doesn't let a normal app process other apps' sound, so the cleanest way to guarantee the EQ always applies was to make the app play the music itself. That's how the companion turned into a player, with a queue, search, shuffle and repeat, a like button, and cover art with a slowly moving blurred copy behind it.</p>
+      <p>The EQ is a chain of biquad filters (the RBJ cookbook formulas) running inside the Media3 audio pipeline, with presets, saved profiles, a preamp and optional auto headroom so boosts don't clip.</p>
+
+      <figure>
+        <img src="../assets/aftertune.jpg" alt="AfterTune equalizer screen showing a 10-band response curve" loading="lazy">
+        <figcaption>The Sound page, with the draggable EQ curve.</figcaption>
+      </figure>
+
+      <h2>What didn't work the way I wanted</h2>
+      <p>A few things turned out to have hard limits, and I'd rather say so than hide them:</p>
+      <ul>
+        <li><strong>The EQ only covers audio played inside AfterTune by default.</strong> There's an optional system-wide mode, but it only works with apps that announce their audio session, so results vary by app and device.</li>
+        <li><strong>Other apps' music can't be visualised.</strong> The app can show what's playing in Spotify or YouTube Music and control it, but the moving cover isn't synced to that audio, because Android doesn't let an app analyse another app's sound.</li>
+        <li><strong>Ambient listening has a delay.</strong> It passes a microphone through to your headphones, but Bluetooth adds lag in both modes, so it isn't real-time hearing and it isn't hearing protection.</li>
+        <li><strong>Google Play Protect flags the app.</strong> It can ask for notification access and it isn't on the Play Store, so you have to turn Play Protect off to install it. The source and the permission list are public for that reason.</li>
+      </ul>
+
+      <h2>Where it stands</h2>
+      <p>AfterTune has no account, no analytics and no network access. The "For you" suggestions come from a small scoring model that runs on the phone. It's built and tested on my own phone only, so expect rough edges elsewhere. It's open source under the MIT licence.</p>
+
+      <div class="links">
+        <a class="btn primary" href="https://github.com/Sutikshan-Mishra/AfterTune/releases/latest" target="_blank" rel="noopener noreferrer">Download the APK</a>
+        <a class="btn" href="https://github.com/Sutikshan-Mishra/AfterTune" target="_blank" rel="noopener noreferrer">View on GitHub</a>
+      </div>
+    </article>
+
+    <footer>&copy; <span id="year">2026</span> Sutikshan Mishra</footer>
+  </main>
+  <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+</body>
+</html>
